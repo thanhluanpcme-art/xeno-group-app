@@ -1,0 +1,91 @@
+name: Build XENO GROUP Apps (Android APK + Windows EXE + iOS IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Prepare Capacitor Android
+        working-directory: app-packager/mobile
+        run: |
+          npm install
+          npm run prepare-icons
+          npx cap add android
+          npx cap sync android
+      - name: Build Android APK
+        working-directory: app-packager/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../../XENO-GROUP-Android.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: XENO-GROUP-Android-APK
+          path: XENO-GROUP-Android.apk
+
+  build-windows-exe:
+    name: Build Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build Windows Portable & Setup EXE
+        working-directory: app-packager/desktop
+        run: |
+          npm install
+          npm run build:win
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: XENO-GROUP-Windows-EXE
+          path: app-packager/desktop/dist/*.exe
+
+  build-ios-ipa:
+    name: Build iOS IPA (Unsigned)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare Capacitor iOS
+        working-directory: app-packager/mobile
+        env:
+          LANG: en_US.UTF-8
+        run: |
+          npm install
+          npm run prepare-icons
+          npx cap add ios
+          npx cap sync ios
+      - name: Build Unsigned iOS IPA
+        working-directory: app-packager/mobile/ios/App
+        run: |
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -derivedDataPath build
+          fi
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ../../../../XENO-GROUP-iOS-unsigned.ipa Payload
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: XENO-GROUP-iOS-IPA
+          path: XENO-GROUP-iOS-unsigned.ipa
