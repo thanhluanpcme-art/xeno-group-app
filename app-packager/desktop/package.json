@@ -1,0 +1,49 @@
+{
+  "name": "xeno-group-desktop",
+  "version": "1.0.0",
+  "description": "CÔNG TY TNHH XENO GROUP — Ứng dụng Tính giá & Báo giá A4 cho PC",
+  "main": "main.js",
+  "author": "CÔNG TY TNHH XENO GROUP",
+  "scripts": {
+    "prepare-assets": "node ../generate-icons.js && node copy-web.js",
+    "start": "npm run prepare-assets && electron .",
+    "build:win": "npm run prepare-assets && electron-builder --win portable nsis",
+    "build:mac": "npm run prepare-assets && electron-builder --mac dmg"
+  },
+  "dependencies": {
+    "html2canvas": "^1.4.1",
+    "pdfmake": "^0.2.12"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "vn.xenogroup.baogia",
+    "productName": "XENO GROUP Bao Gia",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "portable": {
+      "artifactName": "XENO-GROUP-BaoGia-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "XENO-GROUP-BaoGia-Setup.exe"
+    }
+  }
+}

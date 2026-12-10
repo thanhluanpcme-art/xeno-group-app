@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>XENO GROUP — Tính giá &amp; Báo giá A4</title>
+  <meta name="description" content="Ứng dụng tính giá dịch vụ sửa chữa điện thoại, laptop, PC và xuất báo giá PDF/Ảnh khổ A4 — CÔNG TY TNHH XENO GROUP." />
+  <meta name="theme-color" content="#D71920" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="XENO GROUP" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #D71920;
+      --red-dark: #B51218;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --bg: #F5F6F8;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #111827;
+      --ink-2: #475569;
+      --muted: #64748B;
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-ink: #92400E;
+      --ok: #0F766E;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: #FFFFFF; border-bottom: 2px solid var(--red);
+      padding-top: env(safe-area-inset-top, 0);
+    }
+    .header-inner {
+      max-width: 1060px; margin: 0 auto; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .brand-tag {
+      font-size: 11px; font-weight: 700; color: var(--red);
+      background: var(--red-soft); border: 1px solid var(--red-border);
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    @media (max-width: 480px) {
+      .brand-tag { display: none; }
+    }
+    .install-btn {
+      border: 1px solid var(--red); background: var(--red); color: #FFFFFF;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .install-btn:hover { background: var(--red-dark); }
+
+    /* Container */
+    .container {
+      max-width: 1060px; margin: 0 auto;
+      padding: 14px 12px calc(36px + env(safe-area-inset-bottom, 0));
+    }
+
+    .layout {
+      display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start;
+    }
+    @media (min-width: 900px) {
+      .container { padding: 20px 18px 44px; }
+      .layout { grid-template-columns: 1.2fr 0.88fr; gap: 18px; }
+      .sticky-col { position: sticky; top: 72px; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px; margin-bottom: 14px;
+    }
+    .card:last-child { margin-bottom: 0; }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 11px; flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .pill-internal { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .pill-customer { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+
+    .input, .textarea {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: #FFFFFF; color: var(--ink); padding: 10px 12px; min-height: 42px;
+      outline: none; font-size: 14px;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--red); box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.12);
+    }
+    .input-warn { border-color: var(--warn-border) !important; background: var(--warn-bg) !important; }
+    .textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+    .cmd-input { font-size: 14.5px; font-weight: 500; min-height: 68px; }
+
+    .hint-money { font-size: 11.5px; color: var(--muted); min-height: 16px; }
+    .hint-money strong { color: var(--ink); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    /* Chips & Segmented */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      border: 1px solid var(--border); background: #F8FAFC; color: var(--ink-2);
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--red-border); background: var(--red-soft); color: var(--red); }
+
+    .seg {
+      display: flex; background: #F1F5F9; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 3px; gap: 3px;
+    }
+    .seg-btn {
+      flex: 1; border: none; background: transparent; color: var(--ink-2);
+      font-weight: 700; font-size: 13px; padding: 8px 8px; border-radius: 6px;
+      cursor: pointer; min-height: 36px;
+    }
+    .seg-btn.active { background: var(--red); color: #FFFFFF; }
+    .seg-btn-dark.active { background: var(--ink); color: #FFFFFF; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 10px 14px; min-height: 42px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-sm { min-height: 36px; padding: 7px 11px; font-size: 12.5px; }
+    .btn-primary { background: var(--red); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-dark { background: var(--ink); color: #FFFFFF; }
+    .btn-dark:hover { background: #1F2937; }
+    .btn-soft { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+    .btn-soft:hover { background: #FEE2E2; }
+    .btn-outline { background: #FFFFFF; color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Component Item Rows */
+    .item-list { display: flex; flex-direction: column; gap: 9px; }
+    .item-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px; background: #FAFAFB; }
+    .item-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .item-num {
+      width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+      background: var(--red-soft); color: var(--red);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+    }
+    .item-del {
+      width: 34px; height: 34px; border-radius: 7px; flex-shrink: 0;
+      border: 1px solid var(--border); background: #FFFFFF; color: var(--red);
+      cursor: pointer; font-weight: 800; font-size: 14px;
+    }
+    .item-del:hover { background: var(--red-soft); border-color: var(--red-border); }
+    .item-prices { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .item-prices.two-col { grid-template-columns: 1fr 1fr; }
+    .item-foot {
+      margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px;
+    }
+    .sell-badge { font-size: 15px; font-weight: 800; color: var(--red); }
+
+    /* Alert */
+    .alert-warn {
+      background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink);
+      border-radius: var(--radius-sm); padding: 9px 11px; font-size: 12.5px; margin-bottom: 11px;
+    }
+
+    /* Result Output Card */
+    .result-card { border: 1.5px solid var(--red-border); background: #FFFFFF; }
+    .result-box {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 13px; white-space: pre-wrap; font-size: 14px; line-height: 1.7;
+      font-weight: 500; color: var(--ink); min-height: 110px;
+    }
+    .result-edit { min-height: 135px; font-size: 14px; line-height: 1.65; font-weight: 500; }
+    .result-lines { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .result-line-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: #FFFFFF; font-size: 13px;
+    }
+    .copy-mini {
+      border: 1px solid var(--border-strong); background: #FFFFFF; color: var(--ink);
+      border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .copy-mini:hover { border-color: var(--red); color: var(--red); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.58);
+      display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 14px 10px;
+    }
+    .modal-panel {
+      width: 100%; max-width: 850px; background: #FFFFFF; border-radius: 14px;
+      overflow: hidden; margin: auto 0; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
+    .modal-opts {
+      padding: 12px 16px; background: #F8FAFC; border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr; gap: 8px;
+    }
+    @media (min-width: 640px) { .modal-opts { grid-template-columns: 1fr 1fr 1fr; } }
+    .modal-body { padding: 16px; max-height: 66vh; overflow-y: auto; background: #ECEFF3; }
+    .modal-foot {
+      padding: 12px 16px; border-top: 1px solid var(--border); background: #FFFFFF;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; top: 14px; right: 14px; left: 14px; z-index: 200;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: var(--ink); color: #FFFFFF;
+      padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border-left: 4px solid var(--red); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); max-width: 400px;
+    }
+    .toast.ok { border-left-color: #10B981; }
+    .toast.warn { border-left-color: #F59E0B; }
+
+    /* Official A4 Sheet */
+    .a4-scroll { width: 100%; overflow-x: auto; }
+    .a4-sheet {
+      width: 100%; max-width: 794px; margin: 0 auto; background: #FFFFFF; color: #111827;
+      border: 1px solid #CBD5E1; border-radius: 4px; padding: 24px 26px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .a4-bar { height: 5px; background: var(--red); margin-bottom: 14px; border-radius: 2px; }
+    .a4-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 14px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0;
+    }
+    .a4-comp { flex: 1; min-width: 240px; text-align: right; font-size: 11.5px; color: #334155; line-height: 1.48; }
+    .a4-comp-name { font-size: 14px; font-weight: 800; color: var(--red); margin-bottom: 3px; }
+    @media (max-width: 580px) {
+      .a4-sheet { padding: 15px 13px; }
+      .a4-comp { text-align: left; }
+    }
+    .a4-title { text-align: center; margin: 15px 0 13px; }
+    .a4-title h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+    .a4-meta { margin-top: 5px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 12.5px; color: #64748B; }
+    .a4-meta strong { color: #111827; }
+    .a4-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 13px; }
+    .a4-info-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 9px 11px; font-size: 12.5px; }
+    .a4-info-h { font-size: 10.5px; font-weight: 800; color: var(--red); margin-bottom: 4px; }
+    .a4-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+    .a4-table th { background: var(--red); color: #FFFFFF; font-weight: 700; padding: 8px; border: 1px solid var(--red); text-align: left; }
+    .a4-table td { padding: 8px; border: 1px solid #E2E8F0; vertical-align: top; }
+    .a4-table tbody tr:nth-child(even) { background: #FAFAFA; }
+    .c-stt { width: 42px; text-align: center; }
+    .c-qty { width: 46px; text-align: center; }
+    .c-price { width: 118px; text-align: right; white-space: nowrap; }
+    .c-total { width: 132px; text-align: right; font-weight: 700; white-space: nowrap; }
+    .a4-sum { margin-left: auto; max-width: 340px; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 12px; }
+    .a4-sum-opt { max-width: 100%; background: var(--red-soft); border-color: var(--red-border); }
+    .a4-sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; }
+    .a4-sum-grand { margin-top: 6px; padding: 8px 10px; background: var(--red-soft); border-radius: 5px; color: var(--red); font-size: 14.5px; font-weight: 800; }
+    .a4-words { margin-top: 6px; font-size: 12px; color: #475569; text-align: right; }
+    .a4-sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; text-align: center; }
+    .a4-sig-t { font-size: 12px; font-weight: 800; }
+    .a4-sig-s { font-size: 11px; font-style: italic; color: #64748B; margin-top: 2px; }
+    .a4-sig-space { height: 50px; }
+    .a4-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #E2E8F0; text-align: center; font-size: 11px; color: #64748B; }
+
+    /* Print A4 Portrait */
+    #print-root { display: none; }
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      #app-wrap, #modal-root, #toast-root, .no-print { display: none !important; }
+      #print-root { display: block !important; }
+      .a4-sheet { max-width: 100% !important; border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+      .a4-table thead { display: table-header-group; }
+      .a4-table tr, .a4-bottom { page-break-inside: avoid; break-inside: avoid; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-wrap">
+    <!-- HEADER -->
+    <header class="header no-print">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" height="34" aria-label="XENO GROUP">
+            <rect x="2" y="4" width="48" height="48" rx="11" fill="#D71920"/>
+            <path d="M15 16L24.5 28L15 40H21.2L27.6 31.6L34 40H40.2L30.7 28L40.2 16H34L27.6 24.4L21.2 16H15Z" fill="#FFFFFF"/>
+            <text x="62" y="29" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="22" fill="#111827">XENO <tspan fill="#D71920">GROUP</tspan></text>
+            <text x="63" y="45" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="600" font-size="9.5" letter-spacing="1.4" fill="#64748B">TÍNH GIÁ &amp; BÁO GIÁ A4</text>
+          </svg>
+        </div>
+        <div class="header-right">
+          <span class="brand-tag">NỘI BỘ • BẢO MẬT GIÁ NHẬP</span>
+          <button type="button" id="btn-install-app" class="install-btn hidden">+ Cài App</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. QUICK COMMAND INPUT -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Nhập nhanh bằng câu lệnh</h2>
+          <button type="button" id="btn-reset-top" class="btn btn-outline btn-sm">LÀM MỚI</button>
+        </div>
+        <textarea id="cmd-input" class="textarea cmd-input"
+          placeholder="Nhập tự nhiên, VD: màn iphone 12 pro LCD 320 OLED 690 Zin 1450 công 350 VAT 8%"></textarea>
+        <div class="btn-row" style="margin-top:9px;">
+          <button type="button" id="btn-parse" class="btn btn-primary btn-sm">PHÂN TÍCH VÀO BẢNG TÍNH</button>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" data-sample="màn iphone 12 pro LCD 320 OLED 690 Zin 1450 công 350 VAT 8%">Màn iPhone 12 Pro</button>
+          <button type="button" class="chip" data-sample="pin iphone 11 400 công 150 VAT 8%">Pin iPhone 11</button>
+          <button type="button" class="chip" data-sample="màn laptop dell 850 công 250 VAT 10%">Màn Laptop Dell</button>
+        </div>
+      </section>
+
+      <div class="layout">
+        <!-- LEFT COLUMN: MINIMALIST INPUTS -->
+        <div>
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">Thông tin tính giá</h2>
+              <span class="pill pill-internal">GIÁ NHẬP NỘI BỘ</span>
+            </div>
+
+            <div class="field">
+              <label for="inp-title">Tên dịch vụ / thiết bị</label>
+              <input id="inp-title" type="text" class="input" placeholder="Ví dụ: Thay màn hình iPhone 12 Pro" />
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Tiền công (tự nhập — không mặc định)</label>
+                <div class="seg" style="margin-bottom:6px;">
+                  <button type="button" class="seg-btn active" id="btn-labor-global">Công chung</button>
+                  <button type="button" class="seg-btn" id="btn-labor-item">Công riêng</button>
+                </div>
+                <div id="global-labor-wrap">
+                  <input id="inp-global-labor" type="text" inputmode="decimal" class="input"
+                    placeholder="Nhập tiền công (VD: 350 hoặc 350000)" />
+                  <div id="hint-global-labor" class="hint-money">Chưa nhập tiền công</div>
+                </div>
+                <div id="per-item-labor-note" class="hint-money hidden">
+                  Nhập tiền công riêng ở từng dòng linh kiện bên dưới.
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Thuế VAT</label>
+                <div class="seg" id="vat-group">
+                  <button type="button" class="seg-btn" data-vat="0">0%</button>
+                  <button type="button" class="seg-btn" data-vat="8">8%</button>
+                  <button type="button" class="seg-btn" data-vat="10">10%</button>
+                </div>
+                <div id="hint-vat" class="hint-money" style="margin-top:6px;">Chưa chọn thuế VAT</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">Danh sách linh kiện (<span id="item-count">0</span>)</h2>
+              <button type="button" id="btn-add-item" class="btn btn-soft btn-sm">+ Thêm linh kiện</button>
+            </div>
+            <div id="items-container" class="item-list"></div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: INSTANT CUSTOMER QUOTE & PDF/IMAGE -->
+        <div class="sticky-col">
+          <section class="card result-card">
+            <div class="card-head">
+              <h2 class="card-title">Kết quả báo giá gửi khách</h2>
+              <span class="pill pill-customer">KHÔNG CÓ GIÁ NHẬP</span>
+            </div>
+
+            <div id="warn-box" class="alert-warn hidden"></div>
+
+            <div id="result-view" class="result-box">Nhập linh kiện, tiền công và chọn VAT để tự động tính giá bán...</div>
+            <textarea id="result-edit" class="textarea result-edit hidden"></textarea>
+
+            <div class="btn-grid-2" style="margin-top:11px;">
+              <button type="button" id="btn-copy" class="btn btn-primary">COPY BÁO GIÁ</button>
+              <button type="button" id="btn-pdf" class="btn btn-dark">TẠO BÁO GIÁ PDF</button>
+              <button type="button" id="btn-save-img" class="btn btn-soft btn-sm">LƯU ẢNH BÁO GIÁ</button>
+              <button type="button" id="btn-edit-text" class="btn btn-outline btn-sm">CHỈNH SỬA</button>
+            </div>
+            <button type="button" id="btn-reset" class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;">LÀM MỚI</button>
+
+            <div id="result-lines" class="result-lines"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="print-root"></div>
+  <div id="toast-root" class="toast-wrap"></div>
+
+  <!-- pdfMake (Vector A4 PDF) & html2canvas (High-Res PNG) — Offline-first local vendor with CDN fallback -->
+  <script src="./vendor/pdfmake.min.js" defer onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/pdfmake.min.js'"></script>
+  <script src="./vendor/vfs_fonts.js" defer onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/vfs_fonts.min.js'"></script>
+  <script src="./vendor/html2canvas.min.js" defer onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'"></script>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =====================================================================
+       PWA REGISTRATION, DYNAMIC iOS PNG ICON & 1-CLICK APP INSTALLER
+       ===================================================================== */
+    (function setupPWA() {
+      // Generate crisp 180x180 PNG apple-touch-icon dynamically for iOS Home Screen
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        const ctx = c.getContext('2d');
+        const s = 180 / 512;
+        ctx.fillStyle = '#D71920';
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(118 * s, 118 * s); ctx.lineTo(222 * s, 256 * s); ctx.lineTo(118 * s, 394 * s);
+        ctx.lineTo(183 * s, 394 * s); ctx.lineTo(256 * s, 296 * s); ctx.lineTo(329 * s, 394 * s);
+        ctx.lineTo(394 * s, 394 * s); ctx.lineTo(290 * s, 256 * s); ctx.lineTo(394 * s, 118 * s);
+        ctx.lineTo(329 * s, 118 * s); ctx.lineTo(256 * s, 216 * s); ctx.lineTo(183 * s, 118 * s);
+        ctx.closePath(); ctx.fill();
+        const link = document.getElementById('apple-touch-icon-link');
+        if (link) link.href = c.toDataURL('image/png');
+      } catch (_) {}
+
+      // Register Service Worker when served over http/https (enables offline + installable PWA)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      const installBtn = document.getElementById('btn-install-app');
+      if (!installBtn) return;
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true
+        || /Electron/i.test(navigator.userAgent);
+      if (isStandalone) return;
+
+      let deferredPrompt = null;
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isIOS) {
+        installBtn.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch (_) {}
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+          return;
+        }
+        // iOS Safari or fallback install instructions modal
+        const modalRoot = document.getElementById('modal-root');
+        modalRoot.innerHTML = `<div class="modal-backdrop" id="inst-backdrop">
+          <div class="modal-panel" style="max-width:440px;">
+            <div class="modal-head">
+              <h3>Cài App XENO GROUP lên màn hình</h3>
+              <button type="button" class="item-del" id="inst-close" style="color:#475569;">✕</button>
+            </div>
+            <div class="modal-body" style="background:#FFFFFF;font-size:13.5px;line-height:1.65;">
+              ${isIOS ? `
+                <p style="margin:0 0 10px;"><strong>Trên iPhone / iPad (Safari):</strong></p>
+                <ol style="margin:0;padding-left:18px;">
+                  <li>Bấm nút <strong>Chia sẻ</strong> (biểu tượng ô vuông có mũi tên lên <strong>↑</strong>) ở thanh dưới cùng Safari.</li>
+                  <li>Cuộn xuống và chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong>.</li>
+                  <li>Bấm <strong>Thêm (Add)</strong> — App XENO GROUP sẽ xuất hiện ngay trên màn hình chính và chạy toàn màn hình!</li>
+                </ol>
+              ` : `
+                <p style="margin:0 0 10px;"><strong>Trên Android / Máy tính (Chrome, Edge):</strong></p>
+                <ol style="margin:0;padding-left:18px;">
+                  <li>Bấm biểu tượng <strong>Menu (⋮)</strong> ở góc trên bên phải trình duyệt.</li>
+                  <li>Chọn <strong>Cài đặt ứng dụng (Install app)</strong> hoặc <strong>Thêm vào màn hình chính</strong>.</li>
+                </ol>
+              `}
+            </div>
+            <div class="modal-foot">
+              <button type="button" class="btn btn-primary btn-sm" id="inst-ok">Đã hiểu</button>
+            </div>
+          </div>
+        </div>`;
+        const close = () => { modalRoot.innerHTML = ''; };
+        document.getElementById('inst-close').onclick = close;
+        document.getElementById('inst-ok').onclick = close;
+        document.getElementById('inst-backdrop').onclick = e => { if (e.target.id === 'inst-backdrop') close(); };
+      });
+    })();
+
+    /* =====================================================================
+       COMPANY INFO (CÔNG TY TNHH XENO GROUP)
+       ===================================================================== */
+    const COMPANY = {
+      name: 'CÔNG TY TNHH XENO GROUP',
+      shortName: 'XENO GROUP',
+      taxCode: '2803237049',
+      address: 'Số 111 đường liên thôn 02, thôn Kiến Long, Xã Vạn Lộc, Tỉnh Thanh Hóa, Việt Nam',
+      hotline: '0878 224 976',
+      email: 'thanhluanpc.me@gmail.com',
+      footer: 'XENO GROUP • Sửa chữa điện thoại, laptop, PC • Hotline: 0878 224 976'
+    };
+
+    const XENO_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" width="175" height="44">
+      <rect x="2" y="4" width="48" height="48" rx="11" fill="#D71920"/>
+      <path d="M15 16L24.5 28L15 40H21.2L27.6 31.6L34 40H40.2L30.7 28L40.2 16H34L27.6 24.4L21.2 16H15Z" fill="#FFFFFF"/>
+      <text x="62" y="29" font-family="Roboto, Arial, sans-serif" font-weight="bold" font-size="22" fill="#111827">XENO <tspan fill="#D71920">GROUP</tspan></text>
+      <text x="63" y="45" font-family="Roboto, Arial, sans-serif" font-weight="bold" font-size="9.5" fill="#64748B">PHONE • LAPTOP • PC</text>
+    </svg>`;
+
+    /* =====================================================================
+       FORMATTING & MONEY PARSING
+       ===================================================================== */
+    function formatVND(amount) {
+      if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return '0đ';
+      const clean = Math.round(Number(amount) * 100) / 100;
+      const intPart = Math.floor(Math.abs(clean));
+      const fracPart = Math.round((Math.abs(clean) - intPart) * 100);
+      let s = intPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      if (fracPart > 0) s += ',' + fracPart.toString().padStart(2, '0').replace(/0+$/, '');
+      return (clean < 0 ? '-' : '') + s + 'đ';
+    }
+
+    function parseMoney(raw) {
+      if (raw === null || raw === undefined) return null;
+      if (typeof raw === 'number') {
+        if (!Number.isFinite(raw)) return null;
+        return raw > 0 && raw < 10000 ? Math.round(raw * 1000) : raw;
+      }
+      let str = String(raw).trim().toLowerCase();
+      if (!str) return null;
+      str = str.replace(/\s+/g, '').replace(/(vnđ|vnd|đ|d)$/i, '');
+      if (!str) return null;
+
+      const mTr = str.match(/^(\d+(?:[.,]\d+)?)(tr|triệu|trieu)$/i);
+      if (mTr) return Math.round(parseFloat(mTr[1].replace(',', '.')) * 1000000);
+
+      const mK = str.match(/^(\d+(?:[.,]\d+)*)(k|nghìn|ngàn|nghin|ngan)$/i);
+      if (mK) {
+        const n = /^\d{1,3}([.,]\d{3})+$/.test(mK[1]) ? mK[1].replace(/[.,]/g, '') : mK[1].replace(',', '.');
+        return Math.round(parseFloat(n) * 1000);
+      }
+
+      if (/^\d{1,3}([.,]\d{3}){2,}$/.test(str)) return parseInt(str.replace(/[.,]/g, ''), 10);
+      if (/^\d{1,3}([.,]\d{3})$/.test(str)) {
+        const v = parseInt(str.replace(/[.,]/g, ''), 10);
+        return v > 0 && v < 10000 ? v * 1000 : v;
+      }
+      if (/^\d+$/.test(str)) {
+        const v = parseInt(str, 10);
+        return v > 0 && v < 10000 ? v * 1000 : v;
+      }
+      if (/^\d+[.,]\d+$/.test(str)) {
+        const v = parseFloat(str.replace(',', '.'));
+        if (!Number.isFinite(v)) return null;
+        return v > 0 && v < 10000 ? Math.round(v * 1000) : v;
+      }
+      return null;
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function numberToVietnameseWords(amount) {
+      const DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+      const SCALES = ['', 'nghìn', 'triệu', 'tỷ'];
+      const rounded = Math.round(Math.abs(Number(amount) || 0));
+      if (rounded === 0) return 'Không đồng';
+      const groups = [];
+      let t = rounded;
+      while (t > 0) { groups.push(t % 1000); t = Math.floor(t / 1000); }
+      const read3 = (n, pad) => {
+        const h = Math.floor(n / 100), te = Math.floor((n % 100) / 10), u = n % 10, p = [];
+        if (h > 0 || pad) p.push(DIGITS[h] + ' trăm');
+        if (te > 1) {
+          p.push(DIGITS[te] + ' mươi');
+          if (u === 1) p.push('mốt'); else if (u === 4) p.push('tư'); else if (u === 5) p.push('lăm'); else if (u > 0) p.push(DIGITS[u]);
+        } else if (te === 1) {
+          p.push('mười');
+          if (u === 5) p.push('lăm'); else if (u > 0) p.push(DIGITS[u]);
+        } else if (u > 0) {
+          if (h > 0 || pad) p.push('lẻ');
+          p.push(DIGITS[u]);
+        }
+        return p.join(' ');
+      };
+      const out = [];
+      for (let i = groups.length - 1; i >= 0; i--) {
+        if (!groups[i]) continue;
+        const c = read3(groups[i], i !== groups.length - 1);
+        out.push(SCALES[i] ? c + ' ' + SCALES[i] : c);
+      }
+      const res = out.join(' ').trim() + ' đồng';
+      return res.charAt(0).toUpperCase() + res.slice(1);
+    }
+
+    function formatDateVN(d) {
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function buildQuoteCode() {
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      const key = 'XENO_SEQ_' + stamp;
+      let seq = 1;
+      try {
+        seq = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1;
+        localStorage.setItem(key, String(seq));
+      } catch (_) {}
+      return `XENO-BG-${stamp}-${String(seq).padStart(3, '0')}`;
+    }
+
+    /* =====================================================================
+       VIETNAMESE NATURAL COMMAND PARSER
+       ===================================================================== */
+    function stripAccents(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    }
+
+    const SERVICES = [
+      { re: /^(?:thay\s+)?man\s+hinh\b/i, name: 'Thay màn hình', prefix: 'Màn hình' },
+      { re: /^(?:thay\s+)?man\b/i, name: 'Thay màn hình', prefix: 'Màn hình' },
+      { re: /^ep\s+kinh\b/i, name: 'Ép kính', prefix: 'Ép kính' },
+      { re: /^(?:thay\s+)?(?:kinh\s+lung|nap\s+lung)\b/i, name: 'Thay kính lưng', prefix: 'Kính lưng' },
+      { re: /^(?:thay\s+)?pin\b/i, name: 'Thay pin', prefix: 'Pin' },
+      { re: /^(?:thay\s+)?(?:chan\s+sac|cum\s+sac|cong\s+sac|sac)\b/i, name: 'Thay chân sạc', prefix: 'Chân sạc' },
+      { re: /^(?:thay\s+)?(?:camera|cam)\b/i, name: 'Thay camera', prefix: 'Camera' },
+      { re: /^(?:thay\s+)?loa\b/i, name: 'Thay loa', prefix: 'Loa' },
+      { re: /^(?:thay\s+)?(?:micro|mic)\b/i, name: 'Thay mic', prefix: 'Mic' },
+      { re: /^(?:ve\s+sinh|bao\s+duong)\b/i, name: 'Vệ sinh', prefix: 'Vệ sinh' },
+      { re: /^nang\s+cap(?:\s+linh\s+kien)?\b/i, name: 'Nâng cấp linh kiện', prefix: 'Nâng cấp' },
+      { re: /^sua(?:\s+chua)?\b/i, name: 'Sửa chữa', prefix: 'Sửa chữa' }
+    ];
+
+    const BRANDS = new Set(['iphone', 'ip', 'ipad', 'macbook', 'samsung', 'galaxy', 'xiaomi', 'redmi', 'poco', 'oppo', 'reno', 'vivo', 'realme', 'dell', 'hp', 'asus', 'acer', 'lenovo', 'msi', 'laptop', 'pc', 'sony', 'nokia', 'pixel', 'huawei', 'honor', 'thinkpad', 'inspiron', 'latitude', 'vivobook']);
+    const MODS = new Set(['pro', 'max', 'plus', 'mini', 'ultra', 'fe', 'lite', 'se', 'xr', 'xs', 'x', 'air', 'note', 'fold', 'flip', '5g', '4g', 's', 'a', 'z', 'm1', 'm2', 'm3', 'm4']);
+    const COMP_WORDS = new Set(['lcd', 'oled', 'amoled', 'zin', 'linh', 'kien', 'cao', 'cap', 'chinh', 'hang', 'boc', 'may', 'gx', 'jk', 'incell', 'pisen', 'eu', 'ram', 'ssd', 'hdd', 'nvme', 'man', 'pin', 'kinh', 'cam', 'loa', 'mic', 'sac', 'loai', 'thuong']);
+
+    function normalizeDevice(raw) {
+      const m = { iphone: 'iPhone', ip: 'iPhone', ipad: 'iPad', macbook: 'MacBook', samsung: 'Samsung', xiaomi: 'Xiaomi', redmi: 'Redmi', oppo: 'OPPO', dell: 'Dell', hp: 'HP', asus: 'ASUS', acer: 'Acer', lenovo: 'Lenovo', msi: 'MSI', laptop: 'Laptop', pc: 'PC', pro: 'Pro', max: 'Max', plus: 'Plus', mini: 'Mini', ultra: 'Ultra', air: 'Air', note: 'Note', fe: 'FE', se: 'SE', xr: 'XR', xs: 'XS', '5g': '5G', '4g': '4G' };
+      return raw.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean).map(w => {
+        const l = w.toLowerCase();
+        if (m[l]) return m[l];
+        if (/^[a-z]\d+[a-z]*$/i.test(w)) return w.toUpperCase();
+        if (/^\d+$/.test(w)) return w;
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join(' ');
+    }
+
+    function isPriceTok(tok) {
+      if (!tok || tok.includes(':')) return false;
+      if (/(gb|tb|mb|hz|inch|mah|w|v|a)$/i.test(tok)) return false;
+      const c = tok.replace(/[,;.]$/, '');
+      if (/^\d+(?:[.,]\d+)?(?:k|tr|triệu|trieu|nghìn|ngàn|đ|vnđ|vnd)$/i.test(c)) return true;
+      if (/^\d{1,3}(?:[.,]\d{3})+$/.test(c)) return true;
+      return /^\d+$/.test(c);
+    }
+
+    function isModelNum(tokens, idx) {
+      const tok = tokens[idx];
+      if (/(k|tr|triệu|trieu|nghìn|ngàn|đ|vnđ|vnd)$/i.test(tok) || /[.,]\d{3}/.test(tok)) return false;
+      if (!/^\d+$/.test(tok)) return false;
+      const num = parseInt(tok, 10);
+      const prev = idx > 0 ? stripAccents(tokens[idx - 1]) : '';
+      const next = idx + 1 < tokens.length ? stripAccents(tokens[idx + 1]) : '';
+      let hasLater = false;
+      for (let j = idx + 1; j < tokens.length; j++) if (isPriceTok(tokens[j])) { hasLater = true; break; }
+      if (!hasLater) return false;
+      if ((BRANDS.has(prev) || MODS.has(prev)) && num <= 99) return true;
+      if (MODS.has(next) && num <= 99) return true;
+      if ((BRANDS.has(prev) || MODS.has(prev)) && num <= 9999 && (isPriceTok(tokens[idx + 1]) || COMP_WORDS.has(next))) return true;
+      return num < 10;
+    }
+
+    function parseQuickCommand(rawInput) {
+      let text = String(rawInput || '').trim();
+      if (!text) return null;
+
+      let vat = null;
+      let labor = null;
+
+      const mVat = text.match(/(?:thuế\s*)?vat\s*:?\s*(\d+)\s*%?/i);
+      if (mVat) {
+        const v = parseInt(mVat[1], 10);
+        if ([0, 8, 10].includes(v)) vat = v;
+        text = text.replace(mVat[0], ' ').trim();
+      }
+
+      const mLabor = text.match(/(?:tiền\s*công|tien\s*cong|công\s*thợ|công|cong)\s*:?\s*(\d+(?:[.,]\d+)*(?:\s*(?:k|tr|triệu|trieu|nghìn|ngàn|đ|vnđ|vnd))?)/i);
+      if (mLabor) {
+        labor = parseMoney(mLabor[1]);
+        text = text.replace(mLabor[0], ' ').trim();
+      }
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const flat = lines.join(' ').replace(/\s+/g, ' ').trim();
+      const ascii = stripAccents(flat);
+
+      let svcName = '', svcPrefix = '', rest = flat;
+      for (const s of SERVICES) {
+        const m = ascii.match(s.re);
+        if (m) {
+          svcName = s.name; svcPrefix = s.prefix;
+          const wc = m[0].trim().split(/\s+/).length;
+          rest = flat.split(/\s+/).slice(wc).join(' ').trim();
+          break;
+        }
+      }
+
+      const tokens = rest.replace(/(\S):(\s)/g, '$1 $2').replace(/[,;]+/g, ' ').split(/\s+/).filter(Boolean);
+      const pIdx = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (isPriceTok(tokens[i]) && !isModelNum(tokens, i)) pIdx.push(i);
+      }
+
+      let device = '';
+      const items = [];
+      if (pIdx.length > 0) {
+        const before = tokens.slice(0, pIdx[0]);
+        let devEnd = 0, foundBrand = false;
+        for (let i = 0; i < before.length; i++) {
+          const n = stripAccents(before[i]);
+          if (foundBrand && COMP_WORDS.has(n) && !BRANDS.has(n)) break;
+          if (BRANDS.has(n)) { foundBrand = true; devEnd = i + 1; continue; }
+          if (foundBrand) {
+            if (/^\d{1,4}$/.test(n) || /^[a-z]{1,3}\d{1,4}[a-z]?$/i.test(n) || MODS.has(n)) { devEnd = i + 1; continue; }
+            break;
+          } else {
+            if (COMP_WORDS.has(n)) break;
+            devEnd = i + 1;
+          }
+        }
+        device = normalizeDevice(before.slice(0, devEnd).join(' '));
+        const firstLabel = before.slice(devEnd).join(' ').replace(/^[:\-]+|[:\-]+$/g, '').trim();
+
+        for (let k = 0; k < pIdx.length; k++) {
+          const price = parseMoney(tokens[pIdx[k]]);
+          let label = k === 0
+            ? firstLabel
+            : tokens.slice(pIdx[k - 1] + 1, pIdx[k]).join(' ').replace(/^[:\-]+|[:\-]+$/g, '').trim();
+          if (!label) label = svcPrefix ? `${svcPrefix} ${device}`.trim() : (device || `Linh kiện ${k + 1}`);
+          if (price !== null) items.push({ name: label, costRaw: String(price), cost: price, laborRaw: '', labor: null });
+        }
+      } else {
+        device = normalizeDevice(tokens.join(' '));
+      }
+
+      return { title: [svcName, device].filter(Boolean).join(' ').trim(), items, labor, vat };
+    }
+
+    /* =====================================================================
+       STATE & STRICT CUSTOMER-ONLY DTO
+       ===================================================================== */
+    const state = {
+      title: '', laborMode: 'global', globalLaborRaw: '', globalLabor: null, vat: null,
+      items: [{ name: '', costRaw: '', cost: null, laborRaw: '', labor: null }],
+      editingResult: false, customResultText: '',
+      pdfCustomerName: '', pdfCustomerPhone: '', pdfSumMode: 'options', pdfCode: ''
+    };
+
+    const FORBIDDEN_KEYS = new Set(['cost', 'costRaw', 'importPrice', 'labor', 'laborRaw', 'globalLabor', 'globalLaborRaw', 'laborMode']);
+
+    function assertNoCostLeak(obj, path = 'root') {
+      if (!obj || typeof obj !== 'object') return;
+      if (Array.isArray(obj)) { obj.forEach((x, i) => assertNoCostLeak(x, `${path}[${i}]`)); return; }
+      for (const k of Object.keys(obj)) {
+        if (FORBIDDEN_KEYS.has(k)) throw new Error(`SECURITY_BLOCK: "${k}" tại ${path}`);
+        assertNoCostLeak(obj[k], `${path}.${k}`);
+      }
+    }
+
+    function formatDisplayItemName(itemName, title) {
+      const clean = (itemName || '').trim();
+      if (!clean) return '';
+      const lt = (title || '').toLowerCase(), ln = clean.toLowerCase();
+      if ((lt.includes('màn hình') || lt.includes('thay màn')) && !ln.startsWith('màn')) return 'Màn hình ' + clean;
+      if (lt.includes('pin') && !ln.startsWith('pin')) return 'Pin ' + clean;
+      return clean;
+    }
+
+    function buildCustomerQuoteDTO() {
+      const vatRate = state.vat !== null ? state.vat : 0;
+      const safeItems = [];
+      let sumGrand = 0;
+
+      state.items.forEach((it) => {
+        const name = (it.name || '').trim();
+        if (!name && it.cost === null) return;
+        const cost = it.cost !== null ? Math.max(0, it.cost) : 0;
+        const labor = state.laborMode === 'per-item'
+          ? (it.labor !== null ? Math.max(0, it.labor) : 0)
+          : (state.globalLabor !== null ? Math.max(0, state.globalLabor) : 0);
+
+        const sellPrice = Math.round((cost + labor) * (1 + vatRate / 100) * 100) / 100;
+        sumGrand += sellPrice;
+
+        safeItems.push({
+          stt: safeItems.length + 1,
+          displayName: formatDisplayItemName(name || `Hạng mục ${safeItems.length + 1}`, state.title),
+          sellPrice
+        });
+      });
+
+      const prices = safeItems.map(x => x.sellPrice);
+      const dto = {
+        code: state.pdfCode || 'XENO-BG',
+        date: formatDateVN(new Date()),
+        title: (state.title || '').trim(),
+        customerName: (state.pdfCustomerName || '').trim(),
+        customerPhone: (state.pdfCustomerPhone || '').trim(),
+        sumMode: state.pdfSumMode,
+        items: safeItems,
+        totals: {
+          grandTotal: Math.round(sumGrand * 100) / 100,
+          grandTotalWords: numberToVietnameseWords(sumGrand),
+          minPrice: prices.length ? Math.min(...prices) : 0,
+          maxPrice: prices.length ? Math.max(...prices) : 0
+        },
+        company: COMPANY
+      };
+
+      assertNoCostLeak(dto);
+      return dto;
+    }
+
+    function buildCopyText(dto) {
+      assertNoCostLeak(dto);
+      if (!dto.items.length) return '';
+      const head = dto.title ? dto.title.toUpperCase() : 'BÁO GIÁ DỊCH VỤ XENO GROUP';
+      return [head, ...dto.items.map(it => `${it.displayName}: ${formatVND(it.sellPrice)}.`)].join('\n');
+    }
+
+    function validateBeforeOutput() {
+      const issues = [];
+      const activeItems = state.items.filter(it => (it.name || '').trim() || it.cost !== null);
+      if (!activeItems.length) issues.push('Chưa nhập linh kiện và giá linh kiện.');
+      activeItems.forEach((it, idx) => {
+        if (!(it.name || '').trim()) issues.push(`Dòng #${idx + 1}: chưa nhập tên linh kiện.`);
+        if (it.cost === null) issues.push(`Dòng #${idx + 1}: chưa nhập giá linh kiện.`);
+        if (state.laborMode === 'per-item' && it.labor === null) issues.push(`Dòng #${idx + 1}: chưa nhập tiền công riêng.`);
+      });
+      if (state.laborMode === 'global' && state.globalLabor === null) issues.push('Chưa nhập tiền công (nếu miễn phí công, hãy nhập 0).');
+      if (state.vat === null) issues.push('Chưa chọn thuế VAT (0%, 8% hoặc 10%).');
+      return issues;
+    }
+
+    function showToast(msg, type = '') {
+      const wrap = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type ? ' ' + type : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    async function copyText(text, msg = 'Đã copy báo giá gửi khách!') {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        showToast(msg, 'ok');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try { document.execCommand('copy'); showToast(msg, 'ok'); }
+        catch { showToast('Không thể copy tự động, hãy bôi đen và copy.', 'warn'); }
+        ta.remove();
+      }
+    }
+
+    /* =====================================================================
+       UI RENDERING
+       ===================================================================== */
+    function renderItemsList() {
+      const container = document.getElementById('items-container');
+      document.getElementById('item-count').textContent = String(state.items.length);
+      const isPerItem = state.laborMode === 'per-item';
+
+      container.innerHTML = state.items.map((it, idx) => `
+        <div class="item-card" data-idx="${idx}">
+          <div class="item-top">
+            <span class="item-num">${idx + 1}</span>
+            <input type="text" class="input" style="min-height:36px;padding:6px 10px;font-weight:700;"
+              data-field="name" data-idx="${idx}" placeholder="Tên linh kiện (VD: LCD, OLED, Zin...)"
+              value="${escapeHtml(it.name)}" />
+            <button type="button" class="item-del" title="Xóa dòng" data-del="${idx}">✕</button>
+          </div>
+          <div class="item-prices ${isPerItem ? 'two-col' : ''}">
+            <div>
+              <input type="text" inputmode="decimal" class="input" style="min-height:38px;padding:7px 10px;"
+                data-field="cost" data-idx="${idx}" placeholder="Giá nhập linh kiện (VD: 320 hoặc 320000)"
+                value="${escapeHtml(it.costRaw)}" />
+              <div class="hint-money" data-cost-hint="${idx}"></div>
+            </div>
+            ${isPerItem ? `
+              <div>
+                <input type="text" inputmode="decimal" class="input ${it.labor === null ? 'input-warn' : ''}"
+                  style="min-height:38px;padding:7px 10px;"
+                  data-field="labor" data-idx="${idx}" placeholder="Tiền công riêng (VD: 350)"
+                  value="${escapeHtml(it.laborRaw)}" />
+                <div class="hint-money" data-labor-hint="${idx}"></div>
+              </div>
+            ` : ''}
+          </div>
+          <div class="item-foot">
+            <span class="text-muted" data-formula="${idx}"></span>
+            <span>Giá bán: <span class="sell-badge" data-sell="${idx}">0đ</span></span>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-field]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const i = parseInt(inp.getAttribute('data-idx'), 10);
+          const f = inp.getAttribute('data-field');
+          const row = state.items[i];
+          if (!row) return;
+          if (f === 'name') row.name = e.target.value;
+          else if (f === 'cost') { row.costRaw = e.target.value; row.cost = parseMoney(e.target.value); }
+          else if (f === 'labor') { row.laborRaw = e.target.value; row.labor = parseMoney(e.target.value); inp.classList.toggle('input-warn', row.labor === null); }
+          state.editingResult = false;
+          updateCalculations();
+        });
+      });
+
+      container.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.items.splice(parseInt(btn.getAttribute('data-del'), 10), 1);
+          if (!state.items.length) state.items.push({ name: '', costRaw: '', cost: null, laborRaw: '', labor: null });
+          state.editingResult = false;
+          renderItemsList();
+        });
+      });
+
+      updateCalculations();
+    }
+
+    function syncHeaderControls() {
+      document.getElementById('inp-title').value = state.title;
+      document.getElementById('inp-global-labor').value = state.globalLaborRaw;
+      document.getElementById('btn-labor-global').classList.toggle('active', state.laborMode === 'global');
+      document.getElementById('btn-labor-item').classList.toggle('active', state.laborMode === 'per-item');
+      document.getElementById('global-labor-wrap').classList.toggle('hidden', state.laborMode !== 'global');
+      document.getElementById('per-item-labor-note').classList.toggle('hidden', state.laborMode === 'global');
+      document.querySelectorAll('#vat-group [data-vat]').forEach((b) => {
+        b.classList.toggle('active', state.vat !== null && Number(b.getAttribute('data-vat')) === state.vat);
+      });
+    }
+
+    function updateCalculations() {
+      const glInput = document.getElementById('inp-global-labor');
+      const glHint = document.getElementById('hint-global-labor');
+      if (state.laborMode === 'global') {
+        glInput.classList.toggle('input-warn', state.globalLabor === null);
+        glHint.innerHTML = state.globalLabor !== null
+          ? `Tiền công áp dụng: <strong>${formatVND(state.globalLabor)}</strong>`
+          : `<span style="color:#B45309;font-weight:600;">Chưa nhập tiền công</span>`;
+      }
+
+      const vatHint = document.getElementById('hint-vat');
+      vatHint.innerHTML = state.vat !== null
+        ? `Đang áp dụng: <strong>VAT ${state.vat}%</strong>`
+        : `<span style="color:#B45309;font-weight:600;">Vui lòng chọn 0%, 8% hoặc 10%</span>`;
+
+      const vatRate = state.vat !== null ? state.vat : 0;
+      state.items.forEach((it, idx) => {
+        const costHint = document.querySelector(`[data-cost-hint="${idx}"]`);
+        if (costHint) costHint.innerHTML = it.cost !== null ? `Giá nhập: <strong>${formatVND(it.cost)}</strong>` : 'Nhập 320 = 320.000đ';
+        const labHint = document.querySelector(`[data-labor-hint="${idx}"]`);
+        if (labHint) labHint.innerHTML = it.labor !== null ? `Công: <strong>${formatVND(it.labor)}</strong>` : '<span style="color:#B45309;">Chưa nhập công</span>';
+
+        const cost = it.cost !== null ? Math.max(0, it.cost) : 0;
+        const labor = state.laborMode === 'per-item'
+          ? (it.labor !== null ? Math.max(0, it.labor) : 0)
+          : (state.globalLabor !== null ? Math.max(0, state.globalLabor) : 0);
+        const sell = Math.round((cost + labor) * (1 + vatRate / 100) * 100) / 100;
+
+        const formEl = document.querySelector(`[data-formula="${idx}"]`);
+        if (formEl) formEl.textContent = `(${formatVND(cost)} + ${formatVND(labor)}) × ${1 + vatRate / 100}`;
+        const sellEl = document.querySelector(`[data-sell="${idx}"]`);
+        if (sellEl) sellEl.textContent = formatVND(sell);
+      });
+
+      const issues = validateBeforeOutput();
+      const warnBox = document.getElementById('warn-box');
+      const hasAnyData = state.title.trim() || state.items.some(i => i.name.trim() || i.cost !== null);
+      if (hasAnyData && issues.length > 0) {
+        warnBox.textContent = 'Cần bổ sung: ' + issues.join(' • ');
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      const dto = buildCustomerQuoteDTO();
+      const generated = buildCopyText(dto);
+      if (!state.editingResult) state.customResultText = generated;
+
+      const viewBox = document.getElementById('result-view');
+      const editBox = document.getElementById('result-edit');
+      const editBtn = document.getElementById('btn-edit-text');
+
+      if (state.editingResult) {
+        viewBox.classList.add('hidden');
+        editBox.classList.remove('hidden');
+        if (document.activeElement !== editBox) editBox.value = state.customResultText;
+        editBtn.textContent = 'XONG SỬA';
+      } else {
+        editBox.classList.add('hidden');
+        viewBox.classList.remove('hidden');
+        viewBox.textContent = generated || 'Nhập linh kiện, tiền công và chọn VAT để tự động tính giá bán...';
+        editBtn.textContent = 'CHỈNH SỬA';
+      }
+
+      const linesWrap = document.getElementById('result-lines');
+      if (dto.items.length > 1) {
+        linesWrap.innerHTML = dto.items.map((it, i) => `
+          <div class="result-line-row">
+            <span>${escapeHtml(`${it.displayName}: ${formatVND(it.sellPrice)}.`)}</span>
+            <button type="button" class="copy-mini" data-copy-one="${i}">Copy</button>
+          </div>
+        `).join('');
+        linesWrap.querySelectorAll('[data-copy-one]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const it = dto.items[parseInt(b.getAttribute('data-copy-one'), 10)];
+            if (it) copyText(`${it.displayName}: ${formatVND(it.sellPrice)}.`, `Đã copy: ${it.displayName}`);
+          });
+        });
+      } else {
+        linesWrap.innerHTML = '';
+      }
+    }
+
+    /* =====================================================================
+       A4 PREVIEW, HIGH-RES PNG IMAGE & PDF GENERATOR (ZERO COST / ZERO VAT TEXT)
+       ===================================================================== */
+    function renderA4Html(dto) {
+      assertNoCostLeak(dto);
+      const isOptions = dto.sumMode === 'options';
+      const rows = dto.items.map((it) => `
+        <tr>
+          <td class="c-stt">${it.stt}</td>
+          <td><strong>${escapeHtml(it.displayName)}</strong></td>
+          <td class="c-price">${formatVND(it.sellPrice)}</td>
+          <td class="c-qty">1</td>
+          <td class="c-total">${formatVND(it.sellPrice)}</td>
+        </tr>
+      `).join('');
+
+      const summary = isOptions
+        ? `<div class="a4-sum a4-sum-opt">
+            <div style="font-size:11.5px;font-weight:800;color:#D71920;margin-bottom:4px;">GHI CHÚ BÁO GIÁ THEO PHƯƠNG ÁN</div>
+            <div style="font-size:12px;color:#334155;margin-bottom:7px;">Quý khách vui lòng lựa chọn <strong>01 phương án linh kiện</strong> phù hợp. Giá tại cột Thành tiền là giá dịch vụ trọn gói.</div>
+            <div class="a4-sum-row a4-sum-grand">
+              <span>Giá dịch vụ:</span>
+              <span>${dto.totals.minPrice === dto.totals.maxPrice ? formatVND(dto.totals.minPrice) : `${formatVND(dto.totals.minPrice)} – ${formatVND(dto.totals.maxPrice)}`}</span>
+            </div>
+          </div>`
+        : `<div class="a4-sum">
+            <div class="a4-sum-row a4-sum-grand" style="margin-top:0;"><span>TỔNG THANH TOÁN:</span><span>${formatVND(dto.totals.grandTotal)}</span></div>
+            <div class="a4-words">Bằng chữ: <em>${escapeHtml(dto.totals.grandTotalWords)}.</em></div>
+          </div>`;
+
+      return `<div class="a4-sheet">
+        <div class="a4-bar"></div>
+        <div class="a4-head">
+          <div>${XENO_LOGO_SVG}</div>
+          <div class="a4-comp">
+            <div class="a4-comp-name">${escapeHtml(COMPANY.name)}</div>
+            <div><strong>MST:</strong> ${escapeHtml(COMPANY.taxCode)}</div>
+            <div><strong>Địa chỉ:</strong> ${escapeHtml(COMPANY.address)}</div>
+            <div><strong>Hotline:</strong> ${escapeHtml(COMPANY.hotline)} &nbsp;|&nbsp; <strong>Email:</strong> ${escapeHtml(COMPANY.email)}</div>
+          </div>
+        </div>
+        <div class="a4-title">
+          <h1>BẢNG BÁO GIÁ DỊCH VỤ</h1>
+          <div class="a4-meta">
+            <span>Mã báo giá: <strong>${escapeHtml(dto.code)}</strong></span>
+            <span>Ngày lập: <strong>${escapeHtml(dto.date)}</strong></span>
+          </div>
+        </div>
+        <div class="a4-info">
+          <div class="a4-info-box">
+            <div class="a4-info-h">THÔNG TIN KHÁCH HÀNG</div>
+            <div>Khách hàng: <strong>${escapeHtml(dto.customerName || 'Khách hàng lẻ')}</strong></div>
+            ${dto.customerPhone ? `<div>Điện thoại: <strong>${escapeHtml(dto.customerPhone)}</strong></div>` : ''}
+          </div>
+          <div class="a4-info-box">
+            <div class="a4-info-h">DỊCH VỤ / THIẾT BỊ</div>
+            <div><strong>${escapeHtml(dto.title || 'Dịch vụ sửa chữa XENO GROUP')}</strong></div>
+          </div>
+        </div>
+        <table class="a4-table">
+          <thead>
+            <tr>
+              <th class="c-stt">STT</th>
+              <th>Nội dung dịch vụ</th>
+              <th class="c-price">Đơn giá</th>
+              <th class="c-qty">SL</th>
+              <th class="c-total">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="a4-bottom">
+          ${summary}
+          <div class="a4-sigs">
+            <div>
+              <div class="a4-sig-t">KHÁCH HÀNG XÁC NHẬN</div>
+              <div class="a4-sig-s">(Ký và ghi rõ họ tên)</div>
+              <div class="a4-sig-space"></div>
+            </div>
+            <div>
+              <div class="a4-sig-t">NGƯỜI LẬP BÁO GIÁ</div>
+              <div class="a4-sig-s">(Đại diện XENO GROUP)</div>
+              <div class="a4-sig-space"></div>
+              <div style="font-size:12px;font-weight:700;">XENO GROUP</div>
+            </div>
+          </div>
+        </div>
+        <div class="a4-foot">${escapeHtml(COMPANY.footer)}</div>
+      </div>`;
+    }
+
+    function buildPdfDefinition(dto) {
+      assertNoCostLeak(dto);
+      const isOptions = dto.sumMode === 'options';
+      const body = [[
+        { text: 'STT', style: 'th', alignment: 'center' },
+        { text: 'Nội dung dịch vụ', style: 'th' },
+        { text: 'Đơn giá', style: 'th', alignment: 'right' },
+        { text: 'SL', style: 'th', alignment: 'center' },
+        { text: 'Thành tiền', style: 'th', alignment: 'right' }
+      ]];
+      dto.items.forEach((it) => {
+        body.push([
+          { text: String(it.stt), alignment: 'center', margin: [0, 3, 0, 3] },
+          { text: it.displayName, bold: true, margin: [0, 3, 0, 3] },
+          { text: formatVND(it.sellPrice), alignment: 'right', margin: [0, 3, 0, 3] },
+          { text: '1', alignment: 'center', margin: [0, 3, 0, 3] },
+          { text: formatVND(it.sellPrice), alignment: 'right', bold: true, margin: [0, 3, 0, 3] }
+        ]);
+      });
+
+      const bottomStack = [];
+      if (isOptions) {
+        const range = dto.totals.minPrice === dto.totals.maxPrice ? formatVND(dto.totals.minPrice) : `${formatVND(dto.totals.minPrice)} – ${formatVND(dto.totals.maxPrice)}`;
+        bottomStack.push({
+          margin: [0, 12, 0, 0],
+          table: {
+            widths: ['*'],
+            body: [[{
+              fillColor: '#FEF2F2', margin: [10, 8, 10, 8],
+              stack: [
+                { text: 'GHI CHÚ BÁO GIÁ THEO PHƯƠNG ÁN', bold: true, fontSize: 9, color: '#D71920', margin: [0, 0, 0, 3] },
+                { text: 'Quý khách vui lòng lựa chọn 01 phương án linh kiện phù hợp. Giá tại cột Thành tiền là giá dịch vụ trọn gói.', fontSize: 8.8, color: '#334155', lineHeight: 1.35 },
+                { columns: [{ text: 'Giá dịch vụ:', bold: true, fontSize: 9.5, margin: [0, 6, 0, 0] }, { text: range, bold: true, fontSize: 11, color: '#D71920', alignment: 'right', margin: [0, 5, 0, 0] }] }
+              ]
+            }]]
+          },
+          layout: { hLineWidth: () => 0.8, vLineWidth: () => 0.8, hLineColor: () => '#FECACA', vLineColor: () => '#FECACA' }
+        });
+      } else {
+        bottomStack.push({
+          margin: [0, 12, 0, 0],
+          columns: [
+            { width: '*', text: '' },
+            {
+              width: 265,
+              table: {
+                widths: ['*', 'auto'],
+                body: [[
+                  { text: 'TỔNG THANH TOÁN:', bold: true, fontSize: 10.5, color: '#D71920', fillColor: '#FEF2F2', border: [false, false, false, false], margin: [6, 7, 8, 7] },
+                  { text: formatVND(dto.totals.grandTotal), bold: true, fontSize: 11.5, alignment: 'right', color: '#D71920', fillColor: '#FEF2F2', border: [false, false, false, false], margin: [0, 7, 6, 7] }
+                ]]
+              },
+              layout: 'lightHorizontalLines'
+            }
+          ]
+        });
+        bottomStack.push({
+          text: [{ text: 'Bằng chữ: ', bold: true, color: '#475569' }, { text: `${dto.totals.grandTotalWords}.`, italics: true }],
+          fontSize: 9, alignment: 'right', margin: [0, 6, 0, 0]
+        });
+      }
+
+      bottomStack.push({
+        margin: [0, 24, 0, 0],
+        columns: [
+          { width: '*', stack: [{ text: 'KHÁCH HÀNG XÁC NHẬN', bold: true, fontSize: 9.5, alignment: 'center' }, { text: '(Ký và ghi rõ họ tên)', italics: true, fontSize: 8.2, color: '#64748B', alignment: 'center', margin: [0, 2, 0, 0] }] },
+          { width: '*', stack: [{ text: 'NGƯỜI LẬP BÁO GIÁ', bold: true, fontSize: 9.5, alignment: 'center' }, { text: '(Đại diện XENO GROUP)', italics: true, fontSize: 8.2, color: '#64748B', alignment: 'center', margin: [0, 2, 0, 28] }, { text: 'XENO GROUP', bold: true, fontSize: 9.5, alignment: 'center' }] }
+        ]
+      });
+
+      const custRows = [
+        { text: 'THÔNG TIN KHÁCH HÀNG', bold: true, fontSize: 8.2, color: '#D71920', margin: [0, 0, 0, 4] },
+        { text: [{ text: 'Khách hàng: ', color: '#475569' }, { text: dto.customerName || 'Khách hàng lẻ', bold: true }], fontSize: 9 }
+      ];
+      if (dto.customerPhone) custRows.push({ text: [{ text: 'Điện thoại: ', color: '#475569' }, { text: dto.customerPhone, bold: true }], fontSize: 9, margin: [0, 2, 0, 0] });
+
+      return {
+        pageSize: 'A4', pageOrientation: 'portrait', pageMargins: [32, 26, 32, 46],
+        info: { title: `Bảng báo giá dịch vụ ${dto.code}`, author: COMPANY.name },
+        defaultStyle: { font: 'Roboto', fontSize: 9.5, color: '#111827' },
+        styles: { th: { fontSize: 9, bold: true, color: '#FFFFFF', fillColor: '#D71920', margin: [0, 4, 0, 4] } },
+        footer: (cur, total) => ({
+          margin: [32, 8, 32, 0],
+          stack: [
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 531, y2: 0, lineWidth: 0.6, lineColor: '#E2E8F0' }] },
+            { margin: [0, 6, 0, 0], columns: [{ text: COMPANY.footer, fontSize: 8, color: '#64748B', width: '*' }, { text: `Trang ${cur} / ${total}`, fontSize: 8, bold: true, color: '#475569', alignment: 'right', width: 'auto' }] }
+          ]
+        }),
+        content: [
+          { canvas: [{ type: 'rect', x: 0, y: 0, w: 531, h: 4, color: '#D71920' }], margin: [0, 0, 0, 12] },
+          {
+            columns: [
+              { width: 175, svg: XENO_LOGO_SVG },
+              {
+                width: '*', alignment: 'right',
+                stack: [
+                  { text: COMPANY.name, bold: true, fontSize: 11.5, color: '#D71920', margin: [0, 0, 0, 2] },
+                  { text: [{ text: 'MST: ', bold: true }, COMPANY.taxCode], fontSize: 8.3, color: '#334155' },
+                  { text: [{ text: 'Địa chỉ: ', bold: true }, COMPANY.address], fontSize: 8.3, color: '#334155', margin: [0, 1, 0, 1] },
+                  { text: [{ text: 'Hotline: ', bold: true }, COMPANY.hotline, '   |   ', { text: 'Email: ', bold: true }, COMPANY.email], fontSize: 8.3, color: '#334155' }
+                ]
+              }
+            ],
+            margin: [0, 0, 0, 10]
+          },
+          { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 531, y2: 0, lineWidth: 0.8, lineColor: '#E2E8F0' }], margin: [0, 0, 0, 12] },
+          { text: 'BẢNG BÁO GIÁ DỊCH VỤ', bold: true, fontSize: 16, alignment: 'center' },
+          { text: [{ text: 'Mã báo giá: ', color: '#64748B' }, { text: dto.code, bold: true, color: '#D71920' }, { text: '     |     Ngày lập: ', color: '#64748B' }, { text: dto.date, bold: true }], fontSize: 9, alignment: 'center', margin: [0, 4, 0, 12] },
+          {
+            columns: [
+              { width: '*', table: { widths: ['*'], body: [[{ fillColor: '#F8FAFC', margin: [9, 7, 9, 7], stack: custRows }]] }, layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#E2E8F0', vLineColor: () => '#E2E8F0' } },
+              { width: '*', table: { widths: ['*'], body: [[{ fillColor: '#F8FAFC', margin: [9, 7, 9, 7], stack: [{ text: 'DỊCH VỤ / THIẾT BỊ', bold: true, fontSize: 8.2, color: '#D71920', margin: [0, 0, 0, 4] }, { text: dto.title || 'Dịch vụ sửa chữa XENO GROUP', bold: true, fontSize: 9.5 }] }]] }, layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#E2E8F0', vLineColor: () => '#E2E8F0' } }
+            ],
+            columnGap: 10, margin: [0, 0, 0, 12]
+          },
+          {
+            table: { headerRows: 1, dontBreakRows: true, widths: [28, '*', 86, 30, 104], body },
+            layout: {
+              hLineWidth: (i, node) => (i === 0 || i === 1 || i === node.table.body.length ? 1 : 0.5),
+              vLineWidth: () => 0.5,
+              hLineColor: (i) => (i <= 1 ? '#D71920' : '#E2E8F0'),
+              vLineColor: () => '#E2E8F0',
+              paddingLeft: () => 6, paddingRight: () => 6, paddingTop: () => 5, paddingBottom: () => 5,
+              fillColor: (r) => (r > 0 && r % 2 === 0 ? '#FAFAFA' : null)
+            }
+          },
+          { unbreakable: true, stack: bottomStack }
+        ]
+      };
+    }
+
+    function generatePdfBlob(dto) {
+      assertNoCostLeak(dto);
+      if (!window.pdfMake) return Promise.reject(new Error('Chưa tải được thư viện PDF (cần mạng lần đầu). Hãy bấm IN KHỔ A4 → Lưu PDF.'));
+      return new Promise((resolve, reject) => {
+        try { window.pdfMake.createPdf(buildPdfDefinition(dto)).getBlob(resolve); }
+        catch (err) { reject(err); }
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function renderQuoteCanvasFallback(dto) {
+      assertNoCostLeak(dto);
+      const scale = 2, W = 794, pad = 34, rowH = 38;
+      const H = Math.max(660, 420 + dto.items.length * rowH);
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale; canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#D71920'; ctx.fillRect(pad, 24, W - pad * 2, 5);
+      ctx.fillRect(pad, 44, 42, 42);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 26px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('X', pad + 21, 74);
+
+      ctx.textAlign = 'left'; ctx.fillStyle = '#111827'; ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText('XENO', pad + 52, 67);
+      ctx.fillStyle = '#D71920'; ctx.fillText('GROUP', pad + 114, 67);
+      ctx.fillStyle = '#64748B'; ctx.font = '600 9.5px Arial, sans-serif';
+      ctx.fillText('PHONE • LAPTOP • PC', pad + 52, 82);
+
+      ctx.textAlign = 'right'; ctx.fillStyle = '#D71920'; ctx.font = 'bold 13px Arial, sans-serif';
+      ctx.fillText(COMPANY.name, W - pad, 54);
+      ctx.fillStyle = '#334155'; ctx.font = '11px Arial, sans-serif';
+      ctx.fillText(`MST: ${COMPANY.taxCode} | Hotline: ${COMPANY.hotline}`, W - pad, 70);
+      ctx.fillText(COMPANY.address, W - pad, 86);
+      ctx.fillText(`Email: ${COMPANY.email}`, W - pad, 102);
+
+      ctx.strokeStyle = '#E2E8F0'; ctx.beginPath(); ctx.moveTo(pad, 116); ctx.lineTo(W - pad, 116); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#111827'; ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillText('BẢNG BÁO GIÁ DỊCH VỤ', W / 2, 146);
+      ctx.fillStyle = '#475569'; ctx.font = '12px Arial, sans-serif';
+      ctx.fillText(`Mã báo giá: ${dto.code}   |   Ngày lập: ${dto.date}`, W / 2, 166);
+
+      ctx.textAlign = 'left'; ctx.fillStyle = '#F8FAFC'; ctx.fillRect(pad, 182, W - pad * 2, 54);
+      ctx.strokeStyle = '#E2E8F0'; ctx.strokeRect(pad, 182, W - pad * 2, 54);
+      ctx.fillStyle = '#111827'; ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillText(`Khách hàng: ${dto.customerName || 'Khách hàng lẻ'}${dto.customerPhone ? ' (' + dto.customerPhone + ')' : ''}`, pad + 12, 204);
+      ctx.fillText(`Dịch vụ / Thiết bị: ${dto.title || 'Dịch vụ sửa chữa XENO GROUP'}`, pad + 12, 224);
+
+      let y = 252;
+      ctx.fillStyle = '#D71920'; ctx.fillRect(pad, y, W - pad * 2, 32);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText('STT', pad + 24, y + 20);
+      ctx.textAlign = 'left'; ctx.fillText('Nội dung dịch vụ', pad + 56, y + 20);
+      ctx.textAlign = 'right'; ctx.fillText('Đơn giá', W - pad - 180, y + 20);
+      ctx.textAlign = 'center'; ctx.fillText('SL', W - pad - 140, y + 20);
+      ctx.textAlign = 'right'; ctx.fillText('Thành tiền', W - pad - 10, y + 20);
+
+      y += 32;
+      dto.items.forEach((it, idx) => {
+        if (idx % 2 === 1) { ctx.fillStyle = '#FAFAFA'; ctx.fillRect(pad, y, W - pad * 2, rowH); }
+        ctx.strokeStyle = '#E2E8F0'; ctx.strokeRect(pad, y, W - pad * 2, rowH);
+        ctx.fillStyle = '#111827'; ctx.font = '12.5px Arial, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText(String(it.stt), pad + 24, y + 23);
+        ctx.font = 'bold 12.5px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(it.displayName, pad + 56, y + 23);
+        ctx.font = '12.5px Arial, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(formatVND(it.sellPrice), W - pad - 180, y + 23);
+        ctx.textAlign = 'center'; ctx.fillText('1', W - pad - 140, y + 23);
+        ctx.font = 'bold 12.5px Arial, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(formatVND(it.sellPrice), W - pad - 10, y + 23);
+        y += rowH;
+      });
+
+      y += 14;
+      ctx.fillStyle = '#FEF2F2'; ctx.fillRect(pad, y, W - pad * 2, 42);
+      ctx.strokeStyle = '#FECACA'; ctx.strokeRect(pad, y, W - pad * 2, 42);
+      ctx.fillStyle = '#D71920'; ctx.font = 'bold 14px Arial, sans-serif';
+      if (dto.sumMode === 'options') {
+        const range = dto.totals.minPrice === dto.totals.maxPrice ? formatVND(dto.totals.minPrice) : `${formatVND(dto.totals.minPrice)} – ${formatVND(dto.totals.maxPrice)}`;
+        ctx.textAlign = 'left'; ctx.fillText('Giá dịch vụ (khách chọn 01 phương án):', pad + 12, y + 26);
+        ctx.textAlign = 'right'; ctx.fillText(range, W - pad - 12, y + 26);
+      } else {
+        ctx.textAlign = 'left'; ctx.fillText('TỔNG THANH TOÁN:', pad + 12, y + 26);
+        ctx.textAlign = 'right'; ctx.fillText(formatVND(dto.totals.grandTotal), W - pad - 12, y + 26);
+      }
+
+      ctx.fillStyle = '#64748B'; ctx.font = '11px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(COMPANY.footer, W / 2, H - 20);
+      return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    }
+
+    async function generateQuoteImageBlob(dto) {
+      assertNoCostLeak(dto);
+      if (window.html2canvas) {
+        const host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#FFFFFF;z-index:-1;';
+        host.innerHTML = renderA4Html(dto);
+        const sheet = host.querySelector('.a4-sheet');
+        if (sheet) { sheet.style.maxWidth = '794px'; sheet.style.width = '794px'; sheet.style.border = 'none'; sheet.style.boxShadow = 'none'; sheet.style.borderRadius = '0'; }
+        document.body.appendChild(host);
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          const canvas = await window.html2canvas(sheet || host, { scale: 2, backgroundColor: '#FFFFFF', useCORS: true, logging: false, windowWidth: 900 });
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (blob) return blob;
+        } catch (_) {} finally { host.remove(); }
+      }
+      return renderQuoteCanvasFallback(dto);
+    }
+
+    function openImageFallbackModal(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const modalRoot = document.getElementById('modal-root');
+      modalRoot.innerHTML = `<div class="modal-backdrop" id="img-fb-backdrop">
+        <div class="modal-panel" style="max-width:620px;">
+          <div class="modal-head"><h3>Ảnh báo giá XENO GROUP</h3><button type="button" class="item-del" id="img-fb-close" style="color:#475569;">✕</button></div>
+          <div class="modal-body" style="text-align:center;">
+            <p style="margin:0 0 10px;font-size:12.5px;color:#475569;">Trên điện thoại, bạn có thể <strong>nhấn giữ vào hình ảnh</strong> để Lưu vào Thư viện ảnh hoặc bấm Tải ảnh.</p>
+            <img src="${url}" alt="Báo giá XENO GROUP" style="width:100%;height:auto;border:1px solid #CBD5E1;border-radius:6px;background:#fff;" />
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline btn-sm" id="img-fb-done">Đóng</button>
+            <button type="button" class="btn btn-primary btn-sm" id="img-fb-dl">TẢI ẢNH (.PNG)</button>
+          </div>
+        </div>
+      </div>`;
+      const cleanup = () => { URL.revokeObjectURL(url); modalRoot.innerHTML = ''; };
+      document.getElementById('img-fb-close').onclick = cleanup;
+      document.getElementById('img-fb-done').onclick = cleanup;
+      document.getElementById('img-fb-backdrop').onclick = e => { if (e.target.id === 'img-fb-backdrop') cleanup(); };
+      document.getElementById('img-fb-dl').onclick = () => { downloadBlob(blob, filename); showToast(`Đã tải ảnh ${filename}`, 'ok'); };
+    }
+
+    async function saveQuoteImage(dto, triggerBtn) {
+      assertNoCostLeak(dto);
+      const fname = `Bao-gia-${dto.code}.png`;
+      const origText = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = 'Đang tạo ảnh...'; }
+      try {
+        const blob = await generateQuoteImageBlob(dto);
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const pngFile = new File([blob], fname, { type: 'image/png' });
+
+        if (isMobile && navigator.share && navigator.canShare && navigator.canShare({ files: [pngFile] })) {
+          try {
+            await navigator.share({ files: [pngFile], title: `Báo giá dịch vụ ${dto.code} - XENO GROUP` });
+            showToast('Đã mở menu lưu / chia sẻ ảnh báo giá.', 'ok');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        downloadBlob(blob, fname);
+        if (isMobile) {
+          openImageFallbackModal(blob, fname);
+          showToast('Đã tạo ảnh — nếu máy chưa tự lưu, nhấn giữ ảnh để lưu vào Thư viện.', 'ok');
+        } else {
+          showToast(`Đã lưu hình ảnh báo giá: ${fname}`, 'ok');
+        }
+      } catch (err) {
+        showToast(err.message || 'Không thể tạo hình ảnh báo giá.', 'warn');
+      } finally {
+        if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origText; }
+      }
+    }
+
+    function openPdfModal() {
+      const issues = validateBeforeOutput();
+      if (issues.length > 0) { showToast(issues[0], 'warn'); return; }
+      state.pdfCode = buildQuoteCode();
+      state.pdfSumMode = state.items.filter(x => x.name.trim() || x.cost !== null).length > 1 ? 'options' : 'combined';
+      const modalRoot = document.getElementById('modal-root');
+
+      function renderModal() {
+        const dto = buildCustomerQuoteDTO();
+        modalRoot.innerHTML = `<div class="modal-backdrop" id="pdf-backdrop">
+          <div class="modal-panel">
+            <div class="modal-head">
+              <div><h3>Xem trước Báo giá (Khổ A4)</h3><span class="pill pill-customer">Chỉ hiển thị giá bán • 0% giá nhập</span></div>
+              <button type="button" class="item-del" id="pdf-close" style="color:#475569;">✕</button>
+            </div>
+            <div class="modal-opts">
+              <input id="m-cust-name" type="text" class="input" style="min-height:36px;padding:6px 10px;" placeholder="Tên khách hàng (tùy chọn)" value="${escapeHtml(state.pdfCustomerName)}" />
+              <input id="m-cust-phone" type="tel" class="input" style="min-height:36px;padding:6px 10px;" placeholder="Số điện thoại khách (tùy chọn)" value="${escapeHtml(state.pdfCustomerPhone)}" />
+              <div class="seg">
+                <button type="button" class="seg-btn seg-btn-dark ${state.pdfSumMode === 'options' ? 'active' : ''}" id="m-mode-opt">Chọn 1 phương án</button>
+                <button type="button" class="seg-btn seg-btn-dark ${state.pdfSumMode === 'combined' ? 'active' : ''}" id="m-mode-sum">Cộng tổng tiền</button>
+              </div>
+            </div>
+            <div class="modal-body"><div class="a4-scroll" id="pdf-a4-preview">${renderA4Html(dto)}</div></div>
+            <div class="modal-foot">
+              <button type="button" class="btn btn-outline btn-sm" id="m-print">IN KHỔ A4</button>
+              <button type="button" class="btn btn-dark btn-sm" id="m-save-img">LƯU ẢNH (PNG)</button>
+              <button type="button" class="btn btn-soft btn-sm" id="m-share">CHIA SẺ PDF (ZALO / MESSENGER)</button>
+              <button type="button" class="btn btn-primary btn-sm" id="m-download">TẢI PDF A4</button>
+            </div>
+          </div>
+        </div>`;
+
+        const close = () => { modalRoot.innerHTML = ''; };
+        document.getElementById('pdf-close').onclick = close;
+        document.getElementById('pdf-backdrop').onclick = e => { if (e.target.id === 'pdf-backdrop') close(); };
+        const refreshPreview = () => { document.getElementById('pdf-a4-preview').innerHTML = renderA4Html(buildCustomerQuoteDTO()); };
+        document.getElementById('m-cust-name').addEventListener('input', e => { state.pdfCustomerName = e.target.value; refreshPreview(); });
+        document.getElementById('m-cust-phone').addEventListener('input', e => { state.pdfCustomerPhone = e.target.value; refreshPreview(); });
+        document.getElementById('m-mode-opt').onclick = () => { state.pdfSumMode = 'options'; renderModal(); };
+        document.getElementById('m-mode-sum').onclick = () => { state.pdfSumMode = 'combined'; renderModal(); };
+        document.getElementById('m-save-img').onclick = (e) => saveQuoteImage(buildCustomerQuoteDTO(), e.currentTarget);
+        document.getElementById('m-download').onclick = async () => {
+          const d = buildCustomerQuoteDTO(), fname = `Bao-gia-${d.code}.pdf`;
+          try { downloadBlob(await generatePdfBlob(d), fname); showToast(`Đã tải xuống ${fname}`, 'ok'); }
+          catch (err) { showToast(err.message, 'warn'); }
+        };
+        document.getElementById('m-share').onclick = async () => {
+          const d = buildCustomerQuoteDTO(), fname = `Bao-gia-${d.code}.pdf`;
+          try {
+            const blob = await generatePdfBlob(d);
+            const file = new File([blob], fname, { type: 'application/pdf' });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: `Báo giá dịch vụ ${d.code} - XENO GROUP`, text: `Gửi Quý khách bảng báo giá từ ${COMPANY.name}. Hotline: ${COMPANY.hotline}.` });
+              showToast('Đã mở chia sẻ báo giá PDF.', 'ok');
+            } else {
+              downloadBlob(blob, fname);
+              showToast('Thiết bị không hỗ trợ chia sẻ trực tiếp — đã tải file PDF để bạn gửi qua Zalo/Messenger.', 'warn');
+            }
+          } catch (err) { if (err && err.name !== 'AbortError') showToast(err.message, 'warn'); }
+        };
+        document.getElementById('m-print').onclick = () => {
+          document.getElementById('print-root').innerHTML = renderA4Html(buildCustomerQuoteDTO());
+          setTimeout(() => window.print(), 80);
+        };
+      }
+      renderModal();
+    }
+
+    function resetAll() {
+      state.title = ''; state.laborMode = 'global'; state.globalLaborRaw = ''; state.globalLabor = null; state.vat = null;
+      state.items = [{ name: '', costRaw: '', cost: null, laborRaw: '', labor: null }];
+      state.editingResult = false; state.customResultText = ''; state.pdfCustomerName = ''; state.pdfCustomerPhone = '';
+      document.getElementById('cmd-input').value = '';
+      syncHeaderControls(); renderItemsList(); showToast('Đã làm mới bảng tính.');
+    }
+
+    function applyCommand(cmd) {
+      const parsed = parseQuickCommand(cmd);
+      if (!parsed) { showToast('Vui lòng nhập câu lệnh trước khi phân tích.', 'warn'); return; }
+      state.title = parsed.title; state.laborMode = 'global'; state.globalLabor = parsed.labor;
+      state.globalLaborRaw = parsed.labor !== null ? String(parsed.labor) : ''; state.vat = parsed.vat;
+      state.items = parsed.items.length ? parsed.items : [{ name: '', costRaw: '', cost: null, laborRaw: '', labor: null }];
+      state.editingResult = false;
+      syncHeaderControls(); renderItemsList();
+      const n = [];
+      if (parsed.items.length) n.push(`Đã tách ${parsed.items.length} linh kiện`);
+      if (parsed.labor === null) n.push('chưa có tiền công');
+      if (parsed.vat === null) n.push('chưa có VAT');
+      showToast(n.join(' • ') || 'Đã phân tích câu lệnh.', parsed.items.length ? 'ok' : 'warn');
+    }
+
+    document.getElementById('btn-parse').addEventListener('click', () => applyCommand(document.getElementById('cmd-input').value));
+    document.getElementById('cmd-input').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); applyCommand(e.target.value); } });
+    document.querySelectorAll('[data-sample]').forEach((chip) => chip.addEventListener('click', () => { const s = chip.getAttribute('data-sample'); document.getElementById('cmd-input').value = s; applyCommand(s); }));
+    document.getElementById('inp-title').addEventListener('input', (e) => { state.title = e.target.value; state.editingResult = false; updateCalculations(); });
+    document.getElementById('btn-labor-global').addEventListener('click', () => { state.laborMode = 'global'; syncHeaderControls(); renderItemsList(); });
+    document.getElementById('btn-labor-item').addEventListener('click', () => { state.laborMode = 'per-item'; syncHeaderControls(); renderItemsList(); });
+    document.getElementById('inp-global-labor').addEventListener('input', (e) => { state.globalLaborRaw = e.target.value; state.globalLabor = parseMoney(e.target.value); state.editingResult = false; updateCalculations(); });
+    document.querySelectorAll('#vat-group [data-vat]').forEach((btn) => btn.addEventListener('click', () => { state.vat = Number(btn.getAttribute('data-vat')); state.editingResult = false; syncHeaderControls(); updateCalculations(); }));
+    document.getElementById('btn-add-item').addEventListener('click', () => {
+      state.items.push({ name: '', costRaw: '', cost: null, laborRaw: '', labor: null });
+      state.editingResult = false; renderItemsList();
+      const inputs = document.querySelectorAll('[data-field="name"]'); if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+    document.getElementById('result-edit').addEventListener('input', (e) => { state.customResultText = e.target.value; });
+    document.getElementById('btn-edit-text').addEventListener('click', () => { state.editingResult = !state.editingResult; updateCalculations(); if (state.editingResult) document.getElementById('result-edit').focus(); });
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      const issues = validateBeforeOutput(); if (issues.length > 0) { showToast(issues[0], 'warn'); return; }
+      if (state.customResultText.trim()) copyText(state.customResultText, 'Đã copy báo giá gửi khách (không có giá nhập)!');
+    });
+    document.getElementById('btn-pdf').addEventListener('click', openPdfModal);
+    document.getElementById('btn-save-img').addEventListener('click', (e) => {
+      const issues = validateBeforeOutput(); if (issues.length > 0) { showToast(issues[0], 'warn'); return; }
+      state.pdfCode = buildQuoteCode();
+      state.pdfSumMode = state.items.filter(x => x.name.trim() || x.cost !== null).length > 1 ? 'options' : 'combined';
+      saveQuoteImage(buildCustomerQuoteDTO(), e.currentTarget);
+    });
+    document.getElementById('btn-reset').addEventListener('click', resetAll);
+    document.getElementById('btn-reset-top').addEventListener('click', resetAll);
+
+    syncHeaderControls();
+    renderItemsList();
+  })();
+  </script>
+</body>
+</html>

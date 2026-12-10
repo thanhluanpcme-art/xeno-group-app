@@ -1,0 +1,24 @@
+{
+  "name": "xeno-group-mobile",
+  "version": "1.0.0",
+  "description": "CÔNG TY TNHH XENO GROUP — Ứng dụng Tính giá & Báo giá A4 cho Android (.APK) & iOS",
+  "private": true,
+  "scripts": {
+    "prepare-icons": "node ../generate-icons.js && node prepare-mobile.js",
+    "android:init": "npm run prepare-icons && npx cap add android && npx cap sync android",
+    "android:sync": "npm run prepare-icons && npx cap sync android",
+    "android:open": "npx cap open android",
+    "ios:init": "npm run prepare-icons && npx cap add ios && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "html2canvas": "^1.4.1",
+    "pdfmake": "^0.2.12"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

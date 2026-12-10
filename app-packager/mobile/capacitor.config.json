@@ -1,0 +1,16 @@
+{
+  "appId": "vn.xenogroup.baogia",
+  "appName": "XENO GROUP",
+  "webDir": "../../web-app",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FFFFFF",
+    "allowMixedContent": true
+  },
+  "ios": {
+    "backgroundColor": "#FFFFFF",
+    "contentInset": "automatic"
+  }
+}

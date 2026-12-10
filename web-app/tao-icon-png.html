@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Icon PNG XENO GROUP</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #F5F6F8; margin: 0; padding: 24px; color: #111827; }
+    .box { max-width: 520px; margin: 0 auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; text-align: center; }
+    h1 { font-size: 18px; margin: 0 0 8px; color: #D71920; }
+    p { font-size: 13px; color: #475569; margin: 0 0 16px; }
+    canvas { border-radius: 22%; box-shadow: 0 6px 18px rgba(0,0,0,0.12); margin-bottom: 16px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    button { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; cursor: pointer; background: #D71920; color: #fff; font-size: 13px; }
+    button.alt { background: #111827; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Tạo Icon PNG cho App XENO GROUP</h1>
+    <p>Bấm nút bên dưới để tải sẵn icon PNG (192×192, 512×512) nếu bạn dùng PWABuilder.com để đóng gói APK Android.</p>
+    <canvas id="cv" width="192" height="192"></canvas>
+    <div class="btns">
+      <button onclick="downloadIcon(192, 'icon-192.png')">1. Tải icon-192.png</button>
+      <button onclick="downloadIcon(512, 'icon-512.png')">2. Tải icon-512.png</button>
+      <button class="alt" onclick="downloadManifestPng()">3. Tải manifest.json (chuẩn PNG)</button>
+    </div>
+  </div>
+  <script>
+    function downloadManifestPng() {
+      const manifest = {
+        id: './index.html',
+        name: 'XENO GROUP — Tính giá & Báo giá A4',
+        short_name: 'XENO GROUP',
+        description: 'Ứng dụng tính giá dịch vụ sửa chữa điện thoại, laptop, PC và xuất báo giá PDF/Ảnh khổ A4 — CÔNG TY TNHH XENO GROUP.',
+        lang: 'vi',
+        dir: 'ltr',
+        start_url: './index.html',
+        scope: './',
+        display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'portrait-primary',
+        background_color: '#FFFFFF',
+        theme_color: '#D71920',
+        categories: ['business', 'productivity', 'utilities'],
+        icons: [
+          { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: './icons/icon-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+          { src: './icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'manifest.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function drawIcon(canvas, size) {
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 512;
+      ctx.fillStyle = '#D71920';
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(118 * s, 118 * s);
+      ctx.lineTo(222 * s, 256 * s);
+      ctx.lineTo(118 * s, 394 * s);
+      ctx.lineTo(183 * s, 394 * s);
+      ctx.lineTo(256 * s, 296 * s);
+      ctx.lineTo(329 * s, 394 * s);
+      ctx.lineTo(394 * s, 394 * s);
+      ctx.lineTo(290 * s, 256 * s);
+      ctx.lineTo(394 * s, 118 * s);
+      ctx.lineTo(329 * s, 118 * s);
+      ctx.lineTo(256 * s, 216 * s);
+      ctx.lineTo(183 * s, 118 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function downloadIcon(size, filename) {
+      const c = document.createElement('canvas');
+      drawIcon(c, size);
+      c.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }, 'image/png');
+    }
+
+    drawIcon(document.getElementById('cv'), 192);
+  </script>
+</body>
+</html>
